@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Genuis Baccarat • Premium</title>
+
+<style>
+.summary{
+ margin:10px auto 14px;
+ padding:12px;
+ max-width:520px;
+ background:linear-gradient(180deg,#050505,#101010);
+ border-radius:12px;
+ box-shadow:inset 0 0 0 1px rgba(255,215,0,.25);
+ font-size:16px;
+ line-height:1.6;
+}
+.summary b{color:#ffd700}
+
+*{box-sizing:border-box}
+body{
+ margin:0;
+ padding:12px;
+ font-family:"Segoe UI",Arial;
+ background:radial-gradient(circle at top,#2a2a2a 0%,#050505 65%);
+ color:#eee;
+}
+.container{
+ max-width:1450px;
+ margin:auto;
+ background:linear-gradient(180deg,#141414,#0b0b0b);
+ padding:18px;
+ border-radius:16px;
+ box-shadow:0 0 40px rgba(255,215,0,.18),
+ inset 0 0 0 1px rgba(255,215,0,.18);
+}
+h1{
+ text-align:center;
+ color:#ffd700;
+ margin:6px 0 14px;
+ letter-spacing:1px;
+ text-shadow:0 0 10px rgba(255,215,0,.4);
+}
+.controls{
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+ gap:10px;
+ margin-bottom:12px;
+}
+button{
+ padding:10px 20px;
+ font-size:15px;
+ font-weight:600;
+ border:none;
+ border-radius:10px;
+ cursor:pointer;
+ color:#fff;
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),
+ 0 6px 14px rgba(0,0,0,.7);
+ transition:.18s;
+}
+button:hover{transform:translateY(-1px);opacity:.92}
+.player{background:linear-gradient(#3498db,#1f4f7a)}
+.banker{background:linear-gradient(#e74c3c,#7f1d1d)}
+.tie{background:linear-gradient(#2ecc71,#1e8449)}
+.undo{background:linear-gradient(#9b59b6,#5e3370)}
+.clear{background:linear-gradient(#95a5a6,#5f6a6a)}
+.stats{text-align:center;font-size:16px;margin-bottom:12px}
+
+.road-wrapper{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.road{
+ background:linear-gradient(180deg,#000,#090909);
+ padding:12px;
+ border-radius:14px;
+ box-shadow:inset 0 0 0 1px rgba(255,215,0,.18),
+ 0 0 16px rgba(0,0,0,.9);
+}
+.road h3{text-align:center;margin:0 0 6px;font-size:15px;color:#ffd700}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(60,26px);
+ grid-template-rows:repeat(6,26px);
+ gap:3px;
+ overflow:hidden;
+}
+.cell{
+ width:26px;height:26px;border-radius:50%;
+ display:flex;align-items:center;justify-content:center;
+ font-size:13px;font-weight:bold;
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);
+}
+.B{background:#c0392b}
+.P{background:#2980b9}
+.T{background:#27ae60;font-size:11px}
+
+.analysis-grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+ gap:14px;
+}
+.analysis{
+ background:linear-gradient(180deg,#060606,#121212);
+ padding:14px;
+ border-radius:16px;
+ box-shadow:inset 0 0 0 1px rgba(255,215,0,.22),
+ 0 0 14px rgba(0,0,0,.9);
+}
+.analysis h3{margin:0 0 4px;font-size:14px;color:#ffd700}
+.desc{font-size:12px;color:#bfbfbf}
+.per{font-size:13px;margin-top:2px}
+.best{
+ color:#00ff99;
+ font-weight:900;
+ font-size:3em;
+ text-shadow:0 0 14px rgba(0,255,153,.9);
+ animation:blink .9s infinite;
+}
+@keyframes blink{50%{opacity:.35}}
+.dna-row{font-size:15px;word-break:break-all;margin-top:4px}
+</style>
+</head>
+
+<body>
+<body>
+
+<!-- 🔐 LOGIN -->
+<div id="loginBox" style="
+ max-width:360px;
+ margin:80px auto;
+ padding:20px;
+ background:#111;
+ border-radius:14px;
+ box-shadow:0 0 20px rgba(255,215,0,.3);
+ text-align:center;
+">
+ <h2 style="color:#ffd700">🔐 LOGIN</h2>
+ <input id="user" placeholder="User" style="width:100%;padding:10px;margin:6px 0;border-radius:8px"><br>
+ <input id="pass" type="password" placeholder="Password" style="width:100%;padding:10px;margin:6px 0;border-radius:8px"><br>
+ <button onclick="login()" style="margin-top:10px;padding:10px 20px;border-radius:10px;background:#ffd700;font-weight:bold">
+  LOGIN
+ </button>
+ <div id="err" style="color:red;display:none;margin-top:6px">❌ Login ผิด</div>
+</div>
+
+<div id="app" style="display:none">
+
+<div class="container">
+<h1>🧠 Genuis Baccarat สายวิศวะฯ 21 สาย</h1>
+
+<div id="expireInfo" style="
+ text-align:center;
+ margin-bottom:10px;
+ font-size:14px;
+ color:#ffd700;
+">
+ ⏳ วันหมดอายุ : 2 มีนาคม พ.ศ. 2569
+</div>
+
+<div class="controls">
+<button class="player" onclick="addResult('P')">PLAYER</button>
+<button class="banker" onclick="addResult('B')">BANKER</button>
+<button class="tie" onclick="addResult('T')">TIE</button>
+<button class="undo" onclick="undo()">UNDO</button>
+<button class="clear" onclick="clearAll()">CLEAR</button>
+</div>
+
+<div class="stats" id="stats"></div>
+
+<!-- 🔥 Summary เงื่อนไข -->
+<div class="summary" id="summary">📊 รอข้อมูล...</div>
+
+<div class="road-wrapper">
+ <div class="road">
+  <h3>Bead Road</h3>
+  <div class="grid" id="bead"></div>
+ </div>
+ <div class="road">
+  <h3>Big Road</h3>
+  <div class="grid" id="bigroad"></div>
+ </div>
+</div>
+
+<div class="analysis-grid" id="analysisGrid"></div>
+</div>
+
+<script>
+
+const EXPIRE_DATE = new Date(2026, 2, 03, 23, 59, 59);
+
+if (new Date() > EXPIRE_DATE) {
+  document.body.innerHTML = `
+    <div style="
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      height:100vh;
+      background:#000;
+      color:#ffd700;
+      font-size:24px;
+      font-family:Segoe UI;
+      text-align:center;
+    ">
+      ⛔ โปรแกรมหมดอายุแล้ว<br>
+      (2 มีนาคม พ.ศ. 2569)
+    </div>
+  `;
+}
+
+function login(){
+ const u=document.getElementById('user').value;
+ const p=document.getElementById('pass').value;
+ if(u==="1234" && p==="1234"){
+   document.getElementById('loginBox').style.display="none";
+   document.getElementById('app').style.display="block";
+ }else{
+   document.getElementById('err').style.display="block";
+ }
+}
+
+let history=[]
+let STRATEGY_COUNT=100
+let last=Array(STRATEGY_COUNT).fill(null)
+let dna=Array.from({length:STRATEGY_COUNT},()=>[])
+
+function addResult(r){
+ history.push(r)
+ if(r!=='T'){
+  last.forEach((rec,i)=>{ if(rec) dna[i].push(rec===r?'✅':'❌') })
+ }
+ render()
+}
+function undo(){
+ if(!history.length)return
+ history.pop()
+ dna.forEach(d=>d.pop())
+ render()
+}
+function clearAll(){
+ history=[]
+ last.fill(null)
+ dna.forEach(d=>d.length=0)
+ render()
+}
+
+const acc=a=>a.length?Math.round(a.filter(x=>x==='✅').length/a.length*100):0
+const lastOf=s=>s[s.length-1]
+const opp=s=>s==='B'?'P':'B'
+const cnt=(s,x)=>s.filter(v=>v===x).length
+
+function render(){
+ stats.textContent=`B:${cnt(history,'B')} | P:${cnt(history,'P')} | T:${cnt(history,'T')}`
+ renderBead();renderBig();analyze()
+}
+
+function renderBead(){
+ bead.innerHTML=""
+ history.forEach((r,i)=>{
+  let d=document.createElement("div")
+  d.className="cell "+r
+  d.textContent=r
+  d.style.gridColumn=Math.floor(i/6)+1
+  d.style.gridRow=i%6+1
+  bead.appendChild(d)
+ })
+}
+
+function renderBig(){
+ bigroad.innerHTML=""
+ let col=1,row=1,lastR=null,used={}
+ history.forEach(r=>{
+  if(r==='T')return
+  if(lastR===null){col=1;row=1}
+  else if(r===lastR){
+   if(row<6 && !used[col+','+(row+1)])row++
+   else col++
+  }else{col++;row=1}
+  used[col+','+row]=1
+  let d=document.createElement("div")
+  d.className="cell "+r
+  d.textContent=r
+  d.style.gridColumn=col
+  d.style.gridRow=row
+  bigroad.appendChild(d)
+  lastR=r
+ })
+}
+
+const strategyDefs=[
+ ["Majority","ฝั่งรวม",(s)=>cnt(s,'B')>=cnt(s,'P')?'B':'P'],
+ ["StreakCut","ตัดยาว",(s)=>s.slice(-3).every(v=>v===lastOf(s))?opp(lastOf(s)):lastOf(s)],
+ ["FlipBias","ดูการกลับ",(s)=>cnt(s.slice(-5),'B')%2?'P':'B'],
+ ["Inertia","แรงค้าง",(s)=>cnt(s.slice(-4),lastOf(s))>=3?lastOf(s):opp(lastOf(s))],
+ ["Ratio","อัตราส่วน",(s)=>cnt(s,'B')/(cnt(s,'P')+1)>1.15?'B':'P'],
+ ["Rebound","เด้งกลับ",(s)=>s.slice(-2)[0]===s.slice(-2)[1]?opp(lastOf(s)):lastOf(s)],
+ ["Density","ความหนา",(s)=>cnt(s.slice(-9),lastOf(s))>=6?opp(lastOf(s)):lastOf(s)],
+ ["Shadow","เงาหลัง",(s)=>s.length>1?opp(s[s.length-2]):lastOf(s)],
+ ["Drift","ไหล",(s)=>cnt(s.slice(-12),'B')>cnt(s.slice(-12),'P')?'B':'P'],
+ ["Anchor","จุดยึด",(s)=>cnt(s.slice(-5),'B')===3?'B':'P'],
+ ["Snap","หักฉับ",(s)=>cnt(s.slice(-4),'B')===2?opp(lastOf(s)):lastOf(s)],
+ ["Swing","แกว่ง",(s)=>cnt(s.slice(-6),'P')>=4?'B':'P'],
+ ["Focus","โฟกัส",(s)=>cnt(s.slice(-3),'B')>=2?'B':'P'],
+ ["Pressure","แรงกด",(s)=>cnt(s.slice(-8),'B')>=6?'P':'B'],
+ ["Tilt","เอียง",(s)=>cnt(s.slice(-10),'P')-cnt(s.slice(-10),'B')>=3?'P':'B'],
+ ["Wave","คลื่น",(s)=>cnt(s.slice(-7),'B')>cnt(s.slice(-7),'P')?'P':'B'],
+ ["Edge","ขอบ",(s)=>cnt(s.slice(-11),'B')%3?'B':'P'],
+ ["Mirror","กระจก",(s)=>s.length>2?s[s.length-3]:lastOf(s)],
+ ["Stability","เสถียร",(s)=>cnt(s.slice(-6),lastOf(s))>=4?lastOf(s):opp(lastOf(s))],
+ ["Release","ปล่อย",(s)=>cnt(s.slice(-8),lastOf(s))<=2?lastOf(s):opp(lastOf(s))],
+ ["LateBias","ท้ายหนัก",(s)=>{let a=s.slice(-4),b=s.slice(-8,-4);return cnt(a,'B')>cnt(b,'B')?'B':'P'}],
+
+]
+
+function analyze(){
+ let s=history.filter(x=>x!=='T')
+ analysisGrid.innerHTML=""
+ if(s.length<6){
+  summary.textContent="📊 รอข้อมูล..."
+  return
+ }
+
+ let maxAcc=Math.max(...dna.map(acc))
+ let pCount=0
+ let bCount=0
+
+ strategyDefs.forEach((def,i)=>{
+  let pick=def[2](s)
+  last[i]=pick
+
+  if(acc(dna[i])===maxAcc){
+   if(pick==='P') pCount++
+   if(pick==='B') bCount++
+  }
+
+  analysisGrid.innerHTML+=`
+  <div class="analysis">
+   <h3>${i+1}) ${def[0]}</h3>
+   <div class="desc">${def[1]}</div>
+   <div>ตัวแทง:
+    <span class="${acc(dna[i])===maxAcc?'best':''}">${pick}</span>
+   </div>
+   <div class="per">ความแม่นยำ: ${acc(dna[i])}%</div>
+   <div class="dna-row">${dna[i].join(" ")}</div>
+  </div>`
+ })
+
+ let total=pCount+bCount
+
+ summary.innerHTML=
+ `📊 <b>เงื่อนไข</b><br>
+ สาย % สูงสุด = ${maxAcc}%<br>
+ จำนวนสายทั้งหมด = ${total} สาย<br>
+ P = ${pCount} สาย<br>
+ B = ${bCount} สาย`
+}
+
+render()
+</script>
+</body>
+</html>
